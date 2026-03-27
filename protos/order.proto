@@ -1,0 +1,60 @@
+syntax = "proto3";
+
+package order;
+
+// -------- ORDER --------
+message CreateOrderRequest {
+  string product_id = 1;
+  int32 quantity = 2;
+}
+
+message CreateOrderResponse {
+  string order_id = 1;
+  string status = 2;
+}
+
+// -------- INVENTORY --------
+message InventoryRequest {
+  string product_id = 1;
+  int32 quantity = 2;
+}
+
+message InventoryResponse {
+  bool available = 1;
+}
+
+// Streaming
+message StockRequest {
+  string product_id = 1;
+}
+
+message StockUpdate {
+  string product_id = 1;
+  int32 stock_level = 2;
+}
+
+// -------- NOTIFICATION --------
+message NotificationRequest {
+  string order_id = 1;
+  string status = 2;
+}
+
+message NotificationAck {
+  string order_id = 1;
+  string ack_status = 2;
+}
+
+// -------- SERVICES --------
+
+service OrderService {
+  rpc CreateOrder (CreateOrderRequest) returns (CreateOrderResponse);
+}
+
+service InventoryService {
+  rpc CheckInventory (InventoryRequest) returns (InventoryResponse);
+  rpc SubscribeStockUpdates (StockRequest) returns (stream StockUpdate);
+}
+
+service NotificationService {
+  rpc SubscribeNotifications (stream NotificationRequest) returns (stream NotificationAck);
+}
